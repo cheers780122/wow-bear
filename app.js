@@ -14,7 +14,7 @@ const CLASS_COLORS = {
 };
 let dcUser = JSON.parse(localStorage.getItem('wow_dc_user')) || null;
 let isAdmin = sessionStorage.getItem('wow_is_admin') === 'true';
-let allRaids = [];
+let allRaids = new Array();
 let currentFilter = 'all';
 let activeRosterRaidId = null;
 let activeRosterRole = 'all';
@@ -26,7 +26,7 @@ return node;
 }
 function initModals() {
 const root = document.getElementById('modal-root');
-const classes = ['戰士','聖騎士','獵人','盜賊','牧師','薩滿','法師','術士','德魯伊']
+const classes = new Array('戰士','聖騎士','獵人','盜賊','牧師','薩滿','法師','術士','德魯伊')
 .map(c => <option value="${c}" ${c==='薩滿'?'selected':''}>${c}</option>).join('');
 root.appendChild(el('div', 'fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50', <div class="bg-[#111622] gold-border rounded-2xl max-w-md w-full p-6"> <div class="flex justify-between items-start mb-4"> <div><span class="text-xs text-amber-400 font-semibold">填寫報名表</span><h2 class="text-xl font-bold text-white" id="signup-raid-title"></h2><p class="text-xs text-slate-400 mt-1" id="signup-raid-time"></p></div> <button onclick="closeModal('signup-modal')" class="text-slate-400 hover:text-white text-2xl">&times;</button> </div> <form id="signup-form" class="space-y-4"> <input type="hidden" id="signup-raid-id" /> <div><label class="block text-xs text-slate-300 mb-1">遊戲角色 ID *</label><input type="text" id="player-name" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-sm" /></div> <div class="grid grid-cols-2 gap-3"> <div><label class="block text-xs text-slate-300 mb-1">職業 *</label><select id="player-class" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm">${classes}</select></div> <div><label class="block text-xs text-slate-300 mb-1">定位 *</label><select id="player-role" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white text-sm"><option value="坦克">🛡️ 坦克</option><option value="治療">💚 治療</option><option value="輸出" selected>⚔️ 輸出</option></select></div> </div> <div><label class="block text-xs text-slate-300 mb-1">天賦 / 備註</label><input type="text" id="player-note" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white text-sm" /></div> <div class="flex justify-end gap-2 pt-3 border-t border-slate-800"> <button type="button" onclick="closeModal('signup-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm">取消</button> <button type="submit" id="signup-submit-btn" class="px-5 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm">送出報名</button> </div> </form> </div>)).id = 'signup-modal';
 root.appendChild(el('div', 'fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50', <div class="bg-[#111622] gold-border rounded-2xl max-w-lg w-full p-6 max-h-[88vh] flex flex-col"> <div class="flex justify-between items-start mb-3"> <div><span class="text-xs text-amber-400 font-semibold">查看名單</span><h2 class="text-xl font-bold text-white" id="roster-raid-title"></h2><p class="text-xs text-slate-400 mt-1" id="roster-summary"></p></div> <button onclick="closeModal('roster-modal')" class="text-slate-400 hover:text-white text-2xl">&times;</button> </div> <div class="flex flex-wrap gap-2 mb-3 bg-slate-950 p-2.5 rounded-xl border border-slate-800"> <button onclick="copyInviteMacro()" class="flex-1 bg-amber-500/20 border border-amber-500/40 text-amber-300 font-semibold px-3 py-1.5 rounded-lg text-xs">📋 複製組隊指令 (/invite)</button> <button onclick="copyRosterText()" class="flex-1 bg-slate-800 text-slate-200 font-medium px-3 py-1.5 rounded-lg text-xs">📄 複製完整名單文字</button> </div> <div class="flex gap-1.5 mb-3 pb-3 border-b border-slate-800"> <button onclick="filterRosterRole('all')" data-role="all" class="roster-tab bg-amber-500 text-slate-950 font-bold px-3 py-1 rounded-lg text-xs">全部</button> <button onclick="filterRosterRole('坦克')" data-role="坦克" class="roster-tab bg-slate-800 text-slate-300 px-3 py-1 rounded-lg text-xs">🛡️ 坦克</button> <button onclick="filterRosterRole('治療')" data-role="治療" class="roster-tab bg-slate-800 text-slate-300 px-3 py-1 rounded-lg text-xs">💚 治療</button> <button onclick="filterRosterRole('輸出')" data-role="輸出" class="roster-tab bg-slate-800 text-slate-300 px-3 py-1 rounded-lg text-xs">⚔️ 輸出</button> </div> <div id="roster-list" class="overflow-y-auto space-y-2 flex-1 pr-1"></div> </div>)).id = 'roster-modal';
@@ -81,9 +81,6 @@ alert('✅ 已開啟團長管理權限！'); updateAdminUI(); renderRaids();
 }
 function updateAdminUI() {
 const btn = document.getElementById('admin-toggle-btn');
-btn.className = isAdmin
-? "bg-amber-500/20 border border-amber-500 text-amber-300 px-3 py-2 rounded-lg text-xs font-bold"
-: "bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 px-3 py-2 rounded-lg text-xs font-medium";
 btn.innerHTML = isAdmin ? '👑 團長模式（點擊鎖定）' : '🔑 團長管理';
 }
 async function checkDiscordCallback() {
@@ -113,10 +110,10 @@ function updateAuthUI() {
 const authEl = document.getElementById('auth-section');
 const createBtn = document.getElementById('create-btn');
 if (dcUser) {
-authEl.innerHTML = <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 pl-2 pr-3 py-1 rounded-full"><img src="${dcUser.avatar}" class="w-6 h-6 rounded-full border border-amber-400/50" /><span class="text-xs font-medium text-slate-200">${dcUser.name}</span></div><button onclick="logoutDiscord()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg text-xs">登出</button>;
+authEl.innerHTML = <div style="display:flex;align-items:center;gap:8px;background:#0f172a;border:1px solid #334155;padding:4px 12px 4px 6px;border-radius:999px;"><img src="${dcUser.avatar}" style="width:24px;height:24px;border-radius:50%;" /><span style="font-size:12px;">${dcUser.name}</span></div><button onclick="logoutDiscord()" class="btn-admin">登出</button>;
 createBtn.classList.remove('hidden');
 } else {
-authEl.innerHTML = <button onclick="loginDiscord()" class="bg-[#5865F2] hover:bg-[#4752C4] text-white font-semibold px-4 py-2 rounded-lg text-sm">Discord 登入</button>;
+authEl.innerHTML = <button onclick="loginDiscord()" class="btn-discord">Discord 登入</button>;
 createBtn.classList.add('hidden');
 }
 }
@@ -126,15 +123,13 @@ try {
 const res = await fetch(GOOGLE_SCRIPT_URL);
 allRaids = await res.json(); renderRaids();
 } catch (err) {
-listEl.innerHTML = <div class="col-span-2 text-center py-12 bg-rose-950/20 border border-rose-500/30 rounded-2xl text-rose-300 text-sm">載入失敗，請確認 Google Apps Script 網址是否正確並部署為「所有人可存取」。</div>;
+listEl.innerHTML = <div style="grid-column:1/-1;text-align:center;padding:40px;color:#fca5a5;">載入失敗，請確認 Google Apps Script 已部署為「所有人可存取」。</div>;
 }
 }
 function setFilter(filter) {
 currentFilter = filter;
 document.querySelectorAll('.filter-btn').forEach(btn => {
-btn.className = btn.dataset.filter === filter
-? "filter-btn bg-amber-500 text-slate-950 font-bold px-4 py-1.5 rounded-full text-sm"
-: "filter-btn bg-slate-900 border border-slate-800 text-slate-300 px-4 py-1.5 rounded-full text-sm";
+btn.classList.toggle('active', btn.dataset.filter === filter);
 });
 renderRaids();
 }
@@ -150,17 +145,29 @@ if (currentFilter === 'weekend') { const d = rDate.getDay(); return diffDays >= 
 return true;
 });
 if (filtered.length === 0) {
-listEl.innerHTML = <div class="col-span-2 text-center py-16 bg-slate-900/40 border border-slate-800 rounded-2xl text-slate-400 text-sm">目前此日期區間沒有開放中的團隊</div>;
+listEl.innerHTML = <div style="grid-column:1/-1;text-align:center;padding:48px;color:#94a3b8;">目前此日期區間沒有開放中的團隊（請先用 Discord 登入後點「+ 團長開團」建立團隊）</div>;
 return;
 }
 listEl.innerHTML = filtered.map(raid => {
-const roster = raid.roster || [];
+const roster = raid.roster || new Array();
 const tank = roster.filter(p => p.role === '坦克').length;
 const heal = roster.filter(p => p.role === '治療').length;
 const dps = roster.filter(p => p.role === '輸出').length;
 const percent = Math.min(100, Math.round((roster.length / raid.max) * 100));
 const isFull = roster.length >= raid.max;
-return <div class="bg-[#111622] gold-border rounded-2xl p-5 flex flex-col justify-between"><div><div class="flex justify-between items-center gap-2 mb-3"><span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">${raid.loot || '自由分配'}</span><div class="flex items-center gap-2"><span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isFull ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}">${isFull ? '已滿團' : '招募中'} · ${roster.length} / ${raid.max}</span>${isAdmin ? 刪除 : ''}</div></div><h3 class="font-bold text-lg text-white mb-2">${raid.title}</h3><p class="text-xs text-slate-400 mb-3">📅 <strong class="text-slate-200">${raid.date}</strong> ⏰ <strong class="text-slate-200">${raid.time}</strong> ｜ 👑 團長：${raid.leader}</p><div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden mb-3 border border-slate-800"><div class="bg-gradient-to-r from-amber-500 to-amber-300 h-full" style="width: ${percent}%"></div></div><div class="grid grid-cols-3 gap-2 text-center text-xs mb-4 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800"><div>🛡️ 坦克：<strong class="text-white">${tank}</strong></div><div>💚 治療：<strong class="text-white">${heal}</strong></div><div>⚔️ 輸出：<strong class="text-white">${dps}</strong></div></div></div><div class="flex gap-2.5"><button onclick="openSignupModal('${raid.id}')" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl text-sm">填寫報名表</button><button onclick="openRosterModal('${raid.id}')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm">查看名單</button></div></div>;
+return <div class="raid-card" style="display:flex;flex-direction:column;justify-content:space-between;"> <div> <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;"> <span style="font-size:11px;padding:3px 10px;border-radius:6px;background:#1e293b;color:#cbd5e1;">\${raid.loot || '自由分配'}</span> <div style="display:flex;align-items:center;gap:6px;"> <span style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:isFull?'rgba(244,63,94,0.2)':'rgba(16,185,129,0.15)';color:{isFull?'#fda4af':'#6ee7b7'};">isFull ? '已滿團' : '招募中' · {roster.length} / \({raid.max}</span>\){isAdmin ?刪除` : ''}
+
+
+${raid.title}
+📅 ${raid.date} ⏰ raid.time ｜ 👑 團長：{raid.leader}
+🛡️ 坦克：${tank}💚 治療：heal⚔️ 輸出：{dps}
+
+
+
+填寫報名表
+查看名單
+
+`;
 }).join('');
 }
 function openSignupModal(id) {
@@ -169,62 +176,50 @@ const raid = allRaids.find(r => String(r.id) === String(id));
 document.getElementById('signup-raid-id').value = id;
 document.getElementById('signup-raid-title').innerText = raid.title;
 document.getElementById('signup-raid-time').innerText = 📅 ${raid.date} ⏰ ${raid.time} ｜ 團長：${raid.leader};
-document.getElementById('signup-modal').classList.replace('hidden', 'flex');
+document.getElementById('signup-modal').classList.remove('hidden');
 }
 function openRosterModal(id) {
-activeRosterRaidId = id; activeRosterRole = 'all'; updateRosterTabs(); renderRosterList();
-document.getElementById('roster-modal').classList.replace('hidden', 'flex');
+activeRosterRaidId = id; activeRosterRole = 'all'; renderRosterList();
+document.getElementById('roster-modal').classList.remove('hidden');
 }
 function copyInviteMacro() {
 const raid = allRaids.find(r => String(r.id) === String(activeRosterRaidId));
-const roster = raid.roster || [];
+const roster = raid.roster || new Array();
 if (roster.length === 0) return alert('目前尚無報名成員可複製！');
 const commands = roster.map(p => /invite ${p.name}).join('\n');
 navigator.clipboard.writeText(commands).then(() => alert(✅ 已複製 ${roster.length} 筆組隊指令！\n\n${commands}));
 }
 function copyRosterText() {
 const raid = allRaids.find(r => String(r.id) === String(activeRosterRaidId));
-const roster = raid.roster || [];
+const roster = raid.roster || new Array();
 if (roster.length === 0) return alert('目前尚無報名成員可複製！');
 const header = 【${raid.title}】${raid.date} ${raid.time} (${roster.length}/${raid.max}人)\n;
 const lines = roster.map((p, i) => ${i + 1}. ${p.name} - ${p.cls}(${p.role})${p.note ? ' [' + p.note + ']' : ''}).join('\n');
-navigator.clipboard.writeText(header + lines).then(() => alert('✅ 已複製完整出團名單文字，可直接貼到 Discord 頻道！'));
+navigator.clipboard.writeText(header + lines).then(() => alert('✅ 已複製完整出團名單文字！'));
 }
-function filterRosterRole(role) {
-activeRosterRole = role; updateRosterTabs(); renderRosterList();
-}
-function updateRosterTabs() {
-document.querySelectorAll('.roster-tab').forEach(btn => {
-btn.className = btn.dataset.role === activeRosterRole
-? "roster-tab bg-amber-500 text-slate-950 font-bold px-3 py-1 rounded-lg text-xs"
-: "roster-tab bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1 rounded-lg text-xs";
-});
-}
+function filterRosterRole(role) { activeRosterRole = role; renderRosterList(); }
 function renderRosterList() {
 const raid = allRaids.find(r => String(r.id) === String(activeRosterRaidId));
-const fullRoster = raid.roster || [];
+const fullRoster = raid.roster || new Array();
 const filteredRoster = activeRosterRole === 'all' ? fullRoster : fullRoster.filter(p => p.role === activeRosterRole);
 document.getElementById('roster-raid-title').innerText = raid.title;
 document.getElementById('roster-summary').innerText = 總報名人數：${fullRoster.length} / ${raid.max} 人;
 const rosterEl = document.getElementById('roster-list');
 if (filteredRoster.length === 0) {
-rosterEl.innerHTML = <div class="text-center py-10 text-slate-400 text-sm">此分類目前尚無報名成員</div>;
+rosterEl.innerHTML = <div style="text-align:center;padding:30px;color:#94a3b8;font-size:13px;">此分類目前尚無報名成員</div>;
 } else {
 rosterEl.innerHTML = filteredRoster.map(p => {
 const isOwner = dcUser && String(dcUser.id) === String(p.dcUid);
 const canRemove = isOwner || isAdmin;
-const clsStyle = CLASS_COLORS[p.cls] || 'text-amber-300 bg-amber-500/15 border-amber-500/30';
-return <div class="flex justify-between items-center bg-slate-900 border border-slate-800 px-3.5 py-3 rounded-xl text-sm"><div><div class="flex items-center gap-2 flex-wrap"><span class="font-bold text-white">${p.name}</span><span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${clsStyle}">${p.cls}</span><span class="text-xs text-slate-300">${p.role}</span></div><div class="text-xs text-slate-400 mt-1">Discord：${p.dcName} ${p.note ? · ${p.note}: ''}</div></div>${canRemove ?${isAdmin && !isOwner ? '團長移除' : '取消報名'} : ''}</div>;
+return <div style="display:flex;justify-content:space-between;align-items:center;background:#0f172a;border:1px solid #1e293b;padding:12px;border-radius:10px;margin-bottom:8px;font-size:13px;"><div><strong>${p.name}</strong> <span style="color:#fcd34d;margin-left:6px;">${p.cls} · ${p.role}</span><div style="font-size:11px;color:#94a3b8;margin-top:4px;">Discord：${p.dcName} ${p.note ? '· ' + p.note : ''}</div></div>${canRemove ? ){isAdmin && !isOwner ? '團長移除' : '取消報名'} : ''}</div>;
 }).join('');
 }
 }
 function openCreateModal() {
 document.getElementById('new-date').value = new Date().toISOString().split('T')[0];
-document.getElementById('create-modal').classList.replace('hidden', 'flex');
+document.getElementById('create-modal').classList.remove('hidden');
 }
-function closeModal(id) {
-document.getElementById(id).classList.replace('flex', 'hidden');
-}
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 async function postToSheet(payload) {
 await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
 }
