@@ -1,4 +1,4 @@
-const GOOGLE_SCRIPT_URL = 'google.com';
+const GOOGLE_SCRIPT_URL = 'https://google.com';
 const DISCORD_CLIENT_ID = '1585216675995844610';
 const ADMIN_PASSWORD = 'j6qo4520';
 var dcUser = JSON.parse(localStorage.getItem('wow_dc_user')) || null;
