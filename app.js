@@ -1,4 +1,4 @@
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/library/d/18-IBvX5ufV6hmYqo5CenzPD3SnDo2BAaqePdYZ5e1yj_GM9J7X3cMqX6/2';
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw0DEFGJYitpvdEKdaqw0_ZyLC1rsrWVpV2QYxUNibPwAnO-mMqejcHkss6khnOmgmJpw/exec';
 const DISCORD_CLIENT_ID = '1585216675995844610';
 const ADMIN_PASSWORD = 'j6qo4520';
 
